@@ -49,14 +49,14 @@ static int unloadScePaf() {
   return sceSysmoduleUnloadModuleInternalWithArg(SCE_SYSMODULE_INTERNAL_PAF, 0, NULL, &opt);
 }
 
-int promotePsm(const char *path, const char *titleid) {
+int promoteCma(const char *path, const char *titleid, int type) {
   int res;
   
   ScePromoterUtilityImportParams promoteArgs;
   memset(&promoteArgs,0x00,sizeof(ScePromoterUtilityImportParams));
   strncpy(promoteArgs.path,path,0x7F);
   strncpy(promoteArgs.titleid,titleid,0xB);
-  promoteArgs.type = SCE_PKG_TYPE_PSM;
+  promoteArgs.type = type;
   promoteArgs.attribute = 0x1;
 
   res = loadScePaf();
@@ -244,7 +244,7 @@ int makeHeadBin() {
   getSfoString(sfo_buffer, "TITLE_ID", titleid, sizeof(titleid));
 
   // Enforce TITLE_ID format
-  if ((strlen(titleid) != 9) || (strncmp(titleid, strupr(titleid), 9) != 0))
+  if (TITLEID_FMT_CHECK(titleid))
     return VITASHELL_ERROR_INVALID_TITLEID;
 
   // Get content id
@@ -291,6 +291,7 @@ int makeHeadBin() {
 
   return 0;
 }
+
 
 int installPackage(const char *file) {
   int res;
